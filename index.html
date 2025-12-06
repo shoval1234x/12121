@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שובל גיימס Wiki</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        glass: {
+                            light: 'rgba(255, 255, 255, 0.7)',
+                            dark: 'rgba(30, 30, 30, 0.7)',
+                            border: 'rgba(255, 255, 255, 0.2)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap');
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: url('https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?q=80&w=2670&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            transition: all 0.3s ease;
+            overflow: hidden; 
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .dark .glass-panel {
+            background: rgba(20, 20, 20, 0.85);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        body.acrylic-mode .glass-panel {
+            background: rgba(255, 255, 255, 0.4) !important;
+            backdrop-filter: blur(30px) saturate(150%);
+        }
+        
+        body.dark.acrylic-mode .glass-panel {
+            background: rgba(0, 0, 0, 0.5) !important;
+        }
+
+        .text-readable {
+            color: #1a1a1a;
+        }
+        .dark .text-readable {
+            color: #ffffff;
+        }
+
+        .input-glass {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ccc;
+            color: #000;
+        }
+        .dark .input-glass {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #555;
+            color: #fff;
+        }
+
+        .rounded-one-ui {
+            border-radius: 26px;
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- התיקון הרספונסיבי לתפריט הנשלף --- */
+        #sidebar {
+            /* נשלף מימין (RTL) */
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 320px; /* רוחב קבוע */
+            transform: translateX(100%); /* מוסתר כברירת מחדל */
+            transition: transform 0.3s ease-out;
+            z-index: 50; /* מעל הכל */
+        }
+
+        #sidebar.open {
+            transform: translateX(0); /* מוצג */
+        }
+        
+        /* שכבת הצללה כשפתוח */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            transition: opacity 0.3s ease-out;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* שומר על הלייאוט המקורי במסכי מחשב */
+        @media (min-width: 768px) {
+            #sidebar {
+                position: relative;
+                transform: translateX(0);
+                flex-shrink: 0;
+                width: 320px;
+                box-shadow: none;
+            }
+            #overlay { display: none; }
+            .flex-container { gap: 6; }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center p-4 md:p-8 text-readable">
+
+    <!-- שכבת הצללה לנייד -->
+    <div id="overlay" onclick="toggleSidebar()" class="hidden md:block"></div>
+
+    <!-- Main Container -->
+    <div class="flex flex-container w-full h-full max-w-[1600px] relative">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="glass-panel w-full md:w-80 h-full rounded-one-ui flex flex-col p-6 shrink-0">
+            <!-- Logo area -->
+            <div class="flex items-center justify-between md:justify-start gap-4 mb-10 px-2">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-black text-xl tracking-tight">Shoval Games</h1>
+                        <span class="text-xs opacity-70">Wiki Edition</span>
+                    </div>
+                </div>
+                <!-- Close Button (Mobile Only) -->
+                <button onclick="toggleSidebar()" class="md:hidden text-2xl hover:text-red-500 transition">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 space-y-2 overflow-y-auto">
+                <button onclick="renderPage('user-articles')" class="w-full text-right p-4 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-all flex items-center gap-4 font-medium">
+                    <i class="fa-solid fa-earth-americas w-6 text-center opacity-70"></i>
+                    <span data-lang="user_articles">מאמרי משתמשים</span>
+                </button>
+                <button onclick="renderPage('beta-articles')" class="w-full text-right p-4 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-all flex items-center gap-4 font-medium">
+                    <i class="fa-solid fa-flask w-6 text-center opacity-70"></i>
+                    <span data-lang="beta_articles">מאמרי בטא</span>
+                </button>
+                
+                <!-- Protected Items (Hidden by default) -->
+                <div id="protected-nav" class="hidden space-y-2 pt-2 border-t border-gray-300 dark:border-gray-700 mt-2">
+                    <button onclick="renderPage('my-articles')" class="w-full text-right p-4 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-all flex items-center gap-4 font-medium">
+                        <i class="fa-solid fa-folder-open w-6 text-center opacity-70"></i>
+                        <span data-lang="my_articles">המאמרים שלי</span>
+                    </button>
+                    <button onclick="renderPage('create-article')" class="w-full text-right p-4 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-all flex items-center gap-4 font-medium">
+                        <i class="fa-solid fa-plus-circle w-6 text-center opacity-70"></i>
+                        <span data-lang="new_article">צור מאמר חדש</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Bottom Actions -->
+            <div class="mt-4 space-y-3">
+                <div id="user-display" class="text-sm text-center opacity-70 pb-2">
+                    <!-- User info goes here -->
+                </div>
+
+                <!-- כפתור התנתקות -->
+                <button id="signout-btn" onclick="handleSignOut()" class="hidden w-full text-right p-3 rounded-2xl text-red-500 hover:bg-red-500/10 transition-all flex items-center gap-4 text-sm font-bold">
+                    <i class="fa-solid fa-sign-out-alt w-6 text-center"></i>
+                    <span data-lang="sign_out">התנתק</span>
+                </button>
+
+                <button id="auth-btn" onclick="openModal('auth-modal')" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-2xl shadow-lg transition-all font-bold">
+                    <span data-lang="login_register">הירשם / התחבר</span>
+                </button>
+
+                <button onclick="openModal('settings-modal')" class="w-full text-right p-3 rounded-2xl hover:bg-black/5 dark:hover:bg-white/10 transition-all flex items-center gap-4 text-sm">
+                    <i class="fa-solid fa-gear w-6 text-center"></i>
+                    <span data-lang="settings">הגדרות</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="main-area" class="glass-panel flex-1 h-full rounded-one-ui relative overflow-hidden flex flex-col z-10 w-full md:w-auto">
+             <!-- Mobile Menu Toggle Button -->
+            <div class="md:hidden flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800">
+                <h2 class="font-bold text-xl">Wiki Content</h2>
+                <button onclick="toggleSidebar()" class="text-2xl text-blue-600 hover:text-blue-800 transition">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+
+            <div id="content-area" class="flex-1 overflow-y-auto p-8 fade-in">
+                <!-- Content injected via JS -->
+                <div class="flex items-center justify-center h-full">
+                    <i class="fa-solid fa-spinner fa-spin text-4xl opacity-50"></i>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- MODALS (ללא שינוי מהותי) -->
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="glass-panel p-8 rounded-one-ui w-[400px] max-w-[90%] relative shadow-2xl">
+            <button onclick="closeModal('settings-modal')" class="absolute top-4 left-4 text-xl hover:text-red-500 transition"><i class="fa-solid fa-times"></i></button>
+            
+            <h2 class="text-2xl font-bold mb-6 border-b border-gray-300 dark:border-gray-700 pb-2" data-lang="settings">הגדרות</h2>
+            
+            <!-- Transparency -->
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="font-bold" data-lang="transparency">שקיפות</h3>
+                    <p class="text-xs opacity-60">Windows 11 Acrylic Effect</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="toggle-acrylic" class="sr-only peer" onchange="toggleAcrylic()">
+                    <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                </label>
+            </div>
+
+            <!-- Dark Mode -->
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="font-bold" data-lang="dark_mode">מצב כהה</h3>
+                    <p class="text-xs opacity-60">High Contrast Dark</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="toggle-dark" class="sr-only peer" onchange="toggleDarkMode()">
+                    <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-gray-900"></div>
+                </label>
+            </div>
+
+            <!-- Language -->
+            <div class="mb-6">
+                <h3 class="font-bold mb-2" data-lang="language">שפה</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setLanguage('he')" class="p-2 rounded bg-black/5 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition">עברית</button>
+                    <button onclick="setLanguage('en')" class="p-2 rounded bg-black/5 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition">English</button>
+                    <button onclick="setLanguage('fr')" class="p-2 rounded bg-black/5 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition">Français</button>
+                    <button onclick="setLanguage('ar')" class="p-2 rounded bg-black/5 dark:bg-white/5 hover:bg-blue-500 hover:text-white transition">العربية</button>
+                </div>
+                <button onclick="setLanguage('he')" class="mt-2 text-xs text-blue-500 hover:underline w-full text-right" data-lang="reset_lang">חזרה לברירת מחדל</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="glass-panel p-8 rounded-one-ui w-[400px] max-w-[90%] relative shadow-2xl">
+            <button onclick="closeModal('auth-modal')" class="absolute top-4 left-4 text-xl hover:text-red-500 transition"><i class="fa-solid fa-times"></i></button>
+            
+            <h2 class="text-2xl font-bold mb-2 text-center" data-lang="register_title">הרשמה לקהילה</h2>
+            <p class="text-sm text-center opacity-60 mb-6">מלא את הפרטים כדי לפרסם מאמרים</p>
+
+            <form id="register-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold mb-1" data-lang="username">שם משתמש</label>
+                    <input type="text" id="reg-username" required class="w-full p-3 rounded-xl input-glass outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1" data-lang="email">אימייל</label>
+                    <input type="email" id="reg-email" required class="w-full p-3 rounded-xl input-glass outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-sm font-bold mb-1" data-lang="dob">תאריך לידה</label>
+                        <input type="date" id="reg-dob" class="w-full p-3 rounded-xl input-glass outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1" data-lang="gender">מגדר</label>
+                        <select id="reg-gender" class="w-full p-3 rounded-xl input-glass outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="male">זכר</option>
+                            <option value="female">נקבה</option>
+                            <option value="other">אחר</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-2xl shadow-lg mt-4 font-bold transition-transform active:scale-95" data-lang="submit_register">
+                    הירשם
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Setup
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // State
+        let currentUser = null;
+        let userProfile = null;
+        let currentLanguage = 'he';
+        let touchstartX = 0;
+        let touchendX = 0;
+        const SWIPE_THRESHOLD = 50; 
+
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        const signoutBtn = document.getElementById('signout-btn');
+        const contentArea = document.getElementById('content-area'); // הגדרת Content Area גלובלית
+
+        // Translations Dictionary
+        const i18n = {
+            he: {
+                user_articles: "מאמרי משתמשים", beta_articles: "מאמרי בטא", my_articles: "המאמרים שלי",
+                new_article: "צור מאמר חדש", edit_article: "ערוך מאמר", login_register: "הירשם / התחבר", settings: "הגדרות",
+                transparency: "שקיפות", dark_mode: "מצב כהה", language: "שפה", reset_lang: "חזרה לברירת מחדל",
+                register_title: "הרשמה לקהילה", username: "שם משתמש", email: "אימייל", dob: "תאריך לידה",
+                gender: "מגדר", submit_register: "הירשם", title: "כותרת", content: "תוכן המאמר...",
+                release_date: "תאריך יציאה (משחרר מבטא)", is_beta: "סמן כבטא", publish: "פרסם", update: "עדכן",
+                welcome: "שלום", guest: "אורח", status_beta: "בטא", status_public: "פורסם", edit: "ערוך",
+                no_content: "אין מאמרים להצגה כרגע", sign_out: "התנתק"
+            },
+            en: {
+                user_articles: "User Articles", beta_articles: "Beta Articles", my_articles: "My Articles",
+                new_article: "New Article", edit_article: "Edit Article", login_register: "Login / Register", settings: "Settings",
+                transparency: "Transparency", dark_mode: "Dark Mode", language: "Language", reset_lang: "Reset Default",
+                register_title: "Join Community", username: "Username", email: "Email", dob: "Date of Birth",
+                gender: "Gender", submit_register: "Register", title: "Title", content: "Article content...",
+                release_date: "Release Date", is_beta: "Mark Beta", publish: "Publish", update: "Update",
+                welcome: "Hello", guest: "Guest", status_beta: "Beta", status_public: "Public", edit: "Edit",
+                no_content: "No articles to display", sign_out: "Sign Out"
+            },
+            // ... (תרגומים נוספים קוצרו)
+            fr: { user_articles: "Articles Utilisateurs", beta_articles: "Articles Bêta", my_articles: "Mes Articles", new_article: "Nouvel Article", edit_article: "Modifier Article", login_register: "Connexion / Inscription", settings: "Paramètres", transparency: "Transparence", dark_mode: "Mode Sombre", language: "Langue", reset_lang: "Réinitialiser", register_title: "Rejoindre", username: "Nom d'utilisateur", email: "Email", dob: "Date de naissance", gender: "Genre", submit_register: "S'inscrire", title: "Titre", content: "Contenu...", release_date: "Date de sortie", is_beta: "Bêta", publish: "Publier", update: "Mettre à jour", welcome: "Bonjour", guest: "Invité", status_beta: "Bêta", status_public: "Public", edit: "Modifier", no_content: "Aucun article", sign_out: "Déconnexion" },
+            ar: { user_articles: "مقالات المستخدمين", beta_articles: "مقالات تجريبية", my_articles: "مقالاتي", new_article: "مقال جديد", edit_article: "تعديل مقال", login_register: "دخول / تسجيل", settings: "إعدادات", transparency: "شفافية", dark_mode: "الوضع الداكن", language: "لغة", reset_lang: "إعادة ضبط", register_title: "انضمام", username: "اسم المستخدم", email: "بريد", dob: "تاريخ الميلاد", gender: "جنس", submit_register: "تسجيل", title: "عنوان", content: "محتوى...", release_date: "تاريخ الإصدار", is_beta: "تجريبي", publish: "نشر", update: "تحديث", welcome: "مرحبا", guest: "ضيف", status_beta: "تجريبي", status_public: "عام", edit: "تعديل", no_content: "لا توجد مقالات", sign_out: "تسجيل الخروج" }
+        };
+
+        // --- GLOBAL UI FUNCTIONS ---
+        
+        window.toggleSidebar = () => {
+            if (window.innerWidth < 768) {
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('open');
+                document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : 'auto';
+            }
+        };
+
+        window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        window.toggleAcrylic = () => { document.body.classList.toggle('acrylic-mode'); };
+        window.toggleDarkMode = () => { document.documentElement.classList.toggle('dark'); };
+
+        window.setLanguage = (lang) => {
+            currentLanguage = lang;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'he' || lang === 'ar') ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if (i18n[lang][key]) el.textContent = i18n[lang][key];
+            });
+            
+            updateUserUI(!!userProfile); 
+            // טעינה מחדש של הדף הנוכחי
+            renderPage('user-articles');
+        };
+
+        // --- TOUCH/SWIPE LOGIC ---
+        document.addEventListener('touchstart', e => {
+            if (window.innerWidth >= 768) return; 
+            touchstartX = e.changedTouches[0].screenX;
+        }, false);
+
+        document.addEventListener('touchend', e => {
+            if (window.innerWidth >= 768) return; 
+            touchendX = e.changedTouches[0].screenX;
+            handleGesture();
+        }, false);
+
+        function handleGesture() {
+            const isRTL = document.documentElement.dir === 'rtl';
+            const swipeDistance = touchendX - touchstartX;
+            const sidebarOpen = sidebar.classList.contains('open');
+
+            if ((isRTL && swipeDistance < -SWIPE_THRESHOLD && !sidebarOpen) || (!isRTL && swipeDistance > SWIPE_THRESHOLD && !sidebarOpen)) {
+                toggleSidebar();
+            }
+            
+            else if ((isRTL && swipeDistance > SWIPE_THRESHOLD && sidebarOpen) || (!isRTL && swipeDistance < -SWIPE_THRESHOLD && sidebarOpen)) {
+                toggleSidebar();
+            }
+        }
+
+        // --- AUTH & INITIALIZATION ---
+        
+        async function initApp() {
+            try {
+                if (initialToken) {
+                    await signInWithCustomToken(auth, initialToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Auth Error, retrying anonymous:", err);
+                await signInAnonymously(auth);
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                const userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'data');
+                const snap = await getDoc(userDocRef);
+                
+                if (snap.exists()) {
+                    userProfile = snap.data();
+                    updateUserUI(true);
+                } else {
+                    userProfile = null;
+                    updateUserUI(false);
+                }
+            } else {
+                currentUser = null;
+                userProfile = null;
+                updateUserUI(false);
+            }
+        });
+
+        function updateUserUI(isRegistered) {
+            const userDisplay = document.getElementById('user-display');
+            const authBtn = document.getElementById('auth-btn');
+            const protectedNav = document.getElementById('protected-nav');
+            const t = i18n[currentLanguage];
+
+            if (isRegistered && userProfile) {
+                userDisplay.innerHTML = `${t.welcome}, <strong>${userProfile.username}</strong>`;
+                authBtn.classList.add('hidden');
+                signoutBtn.classList.remove('hidden'); 
+                protectedNav.classList.remove('hidden');
+            } else {
+                userDisplay.innerHTML = `${t.welcome}, ${t.guest}`;
+                authBtn.classList.remove('hidden');
+                signoutBtn.classList.add('hidden'); 
+                protectedNav.classList.add('hidden');
+            }
+        }
+
+        initApp();
+
+        window.handleSignOut = async () => {
+            try {
+                await signOut(auth);
+                await signInAnonymously(auth);
+                alert("You have been signed out. / התנתקת בהצלחה.");
+                renderPage('user-articles');
+            } catch (err) {
+                console.error("Sign Out Error:", err);
+                alert("Error signing out: " + err.message);
+            }
+        };
+
+        // --- REGISTRATION LOGIC ---
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser) { alert("Connection error. Please refresh. / שגיאת חיבור. אנא רענן את הדף."); return; }
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const dob = document.getElementById('reg-dob').value;
+            const gender = document.getElementById('reg-gender').value;
+
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'data'), {
+                    username, email, dob, gender, uid: currentUser.uid, createdAt: serverTimestamp()
+                });
+                userProfile = { username, email };
+                updateUserUI(true);
+                closeModal('auth-modal');
+                alert("Registered Successfully! / נרשמת בהצלחה!");
+            } catch (err) {
+                console.error(err);
+                alert("Error saving profile: " + err.message);
+            }
+        });
+
+        // --- ARTICLE FORM LOGIC (Create and Edit) ---
+        
+        // פונקציה לבניית טופס המאמר
+        function buildArticleForm(article = null) {
+            const t = i18n[currentLanguage];
+            const isEdit = !!article;
+            const headerText = isEdit ? t.edit_article : t.new_article;
+            const buttonText = isEdit ? t.update : t.publish;
+
+            contentArea.innerHTML = `
+                <div class="max-w-2xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-6">${headerText}</h2>
+                    <form id="article-form" class="space-y-4" data-article-id="${isEdit ? article.id : ''}">
+                        <div>
+                            <label class="block font-bold mb-1">${t.title}</label>
+                            <input type="text" id="art-title" required class="w-full p-4 rounded-xl input-glass outline-none text-lg" value="${isEdit ? article.title : ''}">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">${t.content}</label>
+                            <textarea id="art-content" required rows="8" class="w-full p-4 rounded-xl input-glass outline-none text-lg">${isEdit ? article.content : ''}</textarea>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-bold mb-1">${t.release_date}</label>
+                                <input type="date" id="art-date" class="w-full p-4 rounded-xl input-glass outline-none" value="${isEdit ? article.releaseDate : ''}">
+                            </div>
+                            <div class="flex items-center pt-6">
+                                <input type="checkbox" id="art-beta" class="w-6 h-6 mr-2" ${isEdit && article.isBeta ? 'checked' : ''}>
+                                <label for="art-beta" class="font-bold select-none">${t.is_beta}</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white p-4 rounded-2xl shadow-xl font-bold text-xl mt-6 transition-transform active:scale-95">
+                            ${buttonText}
+                        </button>
+                    </form>
+                </div>
+            `;
+            
+            // הצמדת ה-EventListener לטופס
+            document.getElementById('article-form').addEventListener('submit', handleArticleSubmit);
+        }
+
+        // פונקציה לטיפול בשליחת הטופס (יצירה או עריכה)
+        async function handleArticleSubmit(e) {
+            e.preventDefault();
+            if (!userProfile || !currentUser) return;
+            
+            const form = e.currentTarget;
+            const articleId = form.getAttribute('data-article-id');
+            const isEdit = !!articleId;
+
+            const title = document.getElementById('art-title').value;
+            const content = document.getElementById('art-content').value;
+            const releaseDate = document.getElementById('art-date').value;
+            const isBeta = document.getElementById('art-beta').checked;
+
+            const articleData = {
+                title, content, releaseDate, isBeta, 
+                author: userProfile.username, 
+                authorId: currentUser.uid,
+                updatedAt: serverTimestamp() // הוספת חותמת זמן עדכון
+            };
+
+            try {
+                if (isEdit) {
+                    // עדכון מאמר קיים
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'articles', articleId), articleData);
+                    alert(`Article "${title}" updated! / מאמר "${title}" עודכן!`);
+                } else {
+                    // יצירת מאמר חדש
+                    articleData.createdAt = serverTimestamp();
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'articles'), articleData);
+                    alert(`Article "${title}" published! / מאמר "${title}" פורסם!`);
+                }
+                
+                renderPage('my-articles'); // חזרה לדף המאמרים שלי
+            } catch (err) {
+                console.error(err);
+                alert("Error saving article: " + err.message);
+            }
+        }
+        
+        // פונקציה לטעינת מאמר לעריכה
+        window.editArticle = async (articleId) => {
+            const articleRef = doc(db, 'artifacts', appId, 'public', 'data', 'articles', articleId);
+            try {
+                const snap = await getDoc(articleRef);
+                if (snap.exists()) {
+                    buildArticleForm({ id: snap.id, ...snap.data() });
+                } else {
+                    alert("Article not found. / המאמר לא נמצא.");
+                }
+            } catch (error) {
+                console.error("Error fetching article for edit:", error);
+                alert("Error loading article for editing. / שגיאה בטעינת מאמר לעריכה.");
+            }
+        }
+
+        // --- CONTENT ROUTING & RENDERING (עודכן לטפל בעריכה) ---
+
+        window.renderPage = (pageName) => {
+            const t = i18n[currentLanguage];
+
+            if (window.innerWidth < 768 && sidebar.classList.contains('open')) {
+                toggleSidebar();
+            }
+
+            if (pageName === 'create-article') {
+                if (!userProfile) {
+                     contentArea.innerHTML = `<div class="text-center pt-20 opacity-60 text-xl font-medium">עליך להירשם לפני שתוכל לכתוב מאמר.</div>`;
+                     return;
+                }
+                buildArticleForm(null); // יצירת טופס חדש
+                return;
+            }
+
+            // List Views (User Articles, Beta, Mine)
+            const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'articles'), orderBy('createdAt', 'desc'));
+            
+            // Show loading
+            contentArea.innerHTML = `<div class="flex justify-center pt-20"><i class="fa-solid fa-spinner fa-spin text-4xl"></i></div>`;
+
+            onSnapshot(q, (snapshot) => {
+                const articles = [];
+                const today = new Date().toISOString().split('T')[0];
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    let show = false;
+                    let isBetaEffective = data.isBeta;
+
+                    // Date Logic: If date passed, it's public
+                    if (data.releaseDate && data.releaseDate <= today) {
+                        isBetaEffective = false;
+                    }
+                    
+                    // בדיקה האם המשתמש הנוכחי הוא מחבר המאמר
+                    const isAuthor = currentUser && data.authorId === currentUser.uid;
+
+                    if (pageName === 'my-articles') {
+                         if (isAuthor && userProfile) show = true; // רק מאמרים שלי
+                    }
+                    else if (pageName === 'beta-articles' && isBetaEffective) show = true;
+                    else if (pageName === 'user-articles' && !isBetaEffective) show = true;
+
+                    if (show) {
+                        articles.push({ id: doc.id, ...data, isBetaEffective, isAuthor });
+                    }
+                });
+
+                if (articles.length === 0) {
+                    contentArea.innerHTML = `<div class="text-center pt-20 opacity-60 text-xl font-medium">${t.no_content}</div>`;
+                    return;
+                }
+
+                contentArea.innerHTML = `<div class="grid grid-cols-1 gap-6 pb-20 fade-in">
+                    ${articles.map(art => `
+                        <div class="glass-panel p-6 rounded-2xl border-r-4 ${art.isBetaEffective ? 'border-r-purple-500' : 'border-r-green-500'}">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-2xl font-bold">${art.title}</h3>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold px-2 py-1 rounded bg-black/10 dark:bg-white/10 uppercase">
+                                        ${art.isBetaEffective ? t.status_beta : t.status_public}
+                                    </span>
+                                    ${art.isAuthor ? `
+                                        <button onclick="editArticle('${art.id}')" class="text-blue-500 hover:text-blue-700 text-sm font-bold p-1 rounded transition flex items-center gap-1">
+                                            <i class="fa-solid fa-edit"></i> ${t.edit}
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            <div class="text-sm opacity-60 mb-4 flex gap-4">
+                                <span><i class="fa-solid fa-user"></i> ${art.author}</span>
+                                ${art.releaseDate ? `<span><i class="fa-regular fa-clock"></i> ${art.releaseDate}</span>` : ''}
+                            </div>
+                            <p class="whitespace-pre-wrap leading-relaxed opacity-90 text-lg">${art.content}</p>
+                        </div>
+                    `).join('')}
+                </div>`;
+            });
+        };
+
+        // Initialize First View
+        renderPage('user-articles');
+        
+        // הוספת ה-listener גלובלית
+        document.getElementById('main-area').addEventListener('click', (e) => {
+            if (e.target.closest('[onclick^="editArticle"]')) {
+                // מניעת הפעלה כפולה של הלוגיקה אם הכפתור כבר מכוסה
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+
+    </script>
+</body>
+</html>
